@@ -3,7 +3,7 @@ schema_version: 1
 context:
   name: mlx
   version: "0.32.4"
-  build_number: 2
+  build_number: 3
 
 package:
   name: ${{ name|lower }}
@@ -73,6 +73,13 @@ requirements:
         - liblapacke
   run:
     - python
+    # build.sh targets 26.2 until osx-sysroot-feedstock#16 supplies that stdlib.
+    - if: osx and arm64 and c_stdlib_version == "26.0"
+      then: __osx >=26.2
+  ignore_run_exports:
+    from_package:
+      - if: osx and arm64 and c_stdlib_version == "26.0"
+        then: macosx_deployment_target_osx-arm64
 
 tests:
   - python:
