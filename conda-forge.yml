@@ -11,6 +11,11 @@ conda_install_tool: pixi
 github:
   branch_name: main
   tooling_branch_name: main
+linter:
+  skip:
+    # Remove when osx-sysroot-feedstock#16 provides the 26.2 stdlib.
+    # The NAX build targets 26.2 and declares its runtime floor directly.
+    - lint_stdlib
 # 4.32 is the first to download the macOS 26.5 SDK. Without a floor, pixi picks
 # Python 3.10, which 4.32 is not built for, and an older ci-setup with it.
 # https://github.com/conda-forge/conda-smithy/pull/2744

@@ -40,13 +40,8 @@ it fails with
     steel/gemm/nax.h:416: error: no member named
       'get_left_input_cooperative_tensor' in 'mpp::tensor_ops::matmul2d<...>'
 
-Only the NAX deployment-target floor moves, from 26.2 to 26.0, because
-conda-forge publishes macosx_deployment_target only up to 26.0 and the kernels
-would otherwise stay compiled out there permanently. That is safe: Metal 4.0 is
-available at -mmacosx-version-min=26.0, and lowering the build-time floor does
-not lower the runtime one -- dispatch still goes through is_nax_available(),
-which requires __builtin_available(macOS 26.2, *) plus a GPU-generation check
-before any NAX kernel is selected.
+Keep the macOS 26.2 deployment-target floor. MetalPerformancePrimitives
+selects the cooperative-tensor ABI from the deployment target.
 ---
  CMakeLists.txt                           | 19 +++++++++++++++++--
  mlx/backend/metal/kernels/CMakeLists.txt |  7 +++++--
@@ -106,7 +101,7 @@ index 355c763a..2ada09f5 100644
 -     AND MACOS_SDK_VERSION VERSION_GREATER_EQUAL 26.2
 -     AND CMAKE_OSX_DEPLOYMENT_TARGET VERSION_GREATER_EQUAL 26.2)
 +     AND MLX_METAL_SDK_VERSION VERSION_GREATER_EQUAL 26.2
-+     AND CMAKE_OSX_DEPLOYMENT_TARGET VERSION_GREATER_EQUAL 26.0)
++     AND CMAKE_OSX_DEPLOYMENT_TARGET VERSION_GREATER_EQUAL 26.2)
  
      build_kernel(steel/gemm/kernels/steel_gemm_fused_nax ${STEEL_NAX_HEADERS})
      build_kernel(steel/gemm/kernels/steel_gemm_gather_nax ${STEEL_NAX_HEADERS})

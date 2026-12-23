@@ -15,6 +15,12 @@ if [[ "${target_platform}" == "osx-arm64" ]]; then
     echo "    xcodebuild -downloadComponent MetalToolchain"
     exit 1
   fi
+
+  # Use the NAX tensor ABI from macOS 26.2 while the stdlib package stops at 26.0.
+  if [[ "${MACOSX_DEPLOYMENT_TARGET:-}" == "26.0" ]]; then
+    export MACOSX_DEPLOYMENT_TARGET=26.2
+    export CMAKE_ARGS="${CMAKE_ARGS} -DCMAKE_OSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET}"
+  fi
 fi
 
 if [[ "${target_platform}" != "osx-arm64" ]]; then
