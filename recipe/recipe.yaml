@@ -2,8 +2,8 @@ schema_version: 1
 
 context:
   name: mlx
-  version: "0.32.4"
-  build_number: 3
+  version: "0.33.0"
+  build_number: 0
 
 package:
   name: ${{ name|lower }}
@@ -12,7 +12,7 @@ package:
 source:
   # There are no sources on PyPI
   url: https://github.com/ml-explore/mlx/archive/v${{ version }}.tar.gz
-  sha256: 0276db8d7bf1af8db6d4ae25c7c550abea4d5b3b6a16207610a5d4a0c19fe1a0
+  sha256: b554c53c568487047f1bb69b00b06921d11678aec0a8b8069981293760ad9498
   # Applied unconditionally: both touch only code inside `if(MLX_BUILD_METAL)`
   # and the Metal-only backend, which is compiled out everywhere but macOS, so
   # neither needs a platform selector to be safe.
@@ -99,6 +99,12 @@ tests:
           # rejects, and the CI sets CMAKE_GENERATOR, which changes the build
           # directory the tests assert on.
           - unset MACOSX_DEPLOYMENT_TARGET CMAKE_GENERATOR
+      # MLX compiles out float64 <-> fp8 when targeting macOS < 15
+      - if: osx and arm64 and c_stdlib_version == "14.5"
+        then:
+          - python run_tests.py python/tests test_ops.TestOps.test_to_from_fp8_float64
+      - if: osx and arm64 and c_stdlib_version != "14.5"
+        then:
           - python run_tests.py python/tests
       # the macOS 26 tier exists to ship the NAX (Metal 4) kernels
       - if: osx and arm64 and c_stdlib_version == "26.5"
